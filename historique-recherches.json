@@ -1,5 +1,85 @@
 [
   {
+    "id": 1798629880827,
+    "dateIso": "2026-12-30T11:24:40.827Z",
+    "dateAffichage": "30/12/2026 12:24:40",
+    "source": "manuel",
+    "prospects": [
+      {
+        "nom": "Avia",
+        "categorie": "convenience",
+        "adresse": "531 Avenue du Général de Gaulle, 38250 Villard-de-Lans",
+        "telephone": "+33 4 76 95 93 53"
+      },
+      {
+        "nom": "O Pain Breda",
+        "categorie": "bakery",
+        "adresse": "Coord. 45.3205, 6.0864",
+        "telephone": ""
+      },
+      {
+        "nom": "Lux Laverie",
+        "categorie": "laundry",
+        "adresse": "3 Rue Général Janssen, 38000 Grenoble",
+        "telephone": ""
+      },
+      {
+        "nom": "L'Échanson",
+        "categorie": "wine",
+        "adresse": "Rue Lakanal",
+        "telephone": ""
+      },
+      {
+        "nom": "Les Rocailles",
+        "categorie": "bakery",
+        "adresse": "Coord. 45.1714, 5.6311",
+        "telephone": ""
+      },
+      {
+        "nom": "Un Jour Ailleurs",
+        "categorie": "clothes",
+        "adresse": "Coord. 45.1904, 5.7277",
+        "telephone": ""
+      },
+      {
+        "nom": "Tradition des Vosges",
+        "categorie": "household_linen",
+        "adresse": "Coord. 45.1901, 5.7273",
+        "telephone": ""
+      },
+      {
+        "nom": "Gérard Darel",
+        "categorie": "clothes",
+        "adresse": "Coord. 45.1889, 5.7259",
+        "telephone": ""
+      },
+      {
+        "nom": "Super Market express",
+        "categorie": "convenience",
+        "adresse": "Coord. 45.1859, 5.7187",
+        "telephone": ""
+      },
+      {
+        "nom": "Samui",
+        "categorie": "massage",
+        "adresse": "Coord. 45.1857, 5.7190",
+        "telephone": ""
+      },
+      {
+        "nom": "Superette Condorcet",
+        "categorie": "convenience",
+        "adresse": "Coord. 45.1472, 5.7430",
+        "telephone": ""
+      },
+      {
+        "nom": "Le Fournil du Gastelier",
+        "categorie": "bakery",
+        "adresse": "Coord. 45.1588, 5.7456",
+        "telephone": "+33 4 76 25 22 90"
+      }
+    ]
+  },
+  {
     "id": 1798629623193,
     "dateIso": "2026-12-30T11:20:23.193Z",
     "dateAffichage": "30/12/2026 12:20:23",
