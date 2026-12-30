@@ -1,6 +1,8 @@
 const fs = require("fs");
 const path = require("path");
 
+const SEEN_FILE = path.join(__dirname, "seen-prospects.json");
+
 function loadEnv() {
   const envPath = path.join(__dirname, ".env");
   if (!fs.existsSync(envPath)) return;
@@ -16,6 +18,25 @@ function loadEnv() {
       process.env[key] = value;
     }
   }
+}
+
+function chargerProspectsVus() {
+  if (!fs.existsSync(SEEN_FILE)) return [];
+  try {
+    const raw = fs.readFileSync(SEEN_FILE, "utf8");
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function sauvegarderProspectsVus(liste) {
+  fs.writeFileSync(SEEN_FILE, JSON.stringify(liste, null, 2) + "\n", "utf8");
+}
+
+function creerCleProspect(nom, adresse) {
+  return `${(nom || "").trim().toLowerCase()}|${(adresse || "").trim().toLowerCase()}`;
 }
 
 function attendre(ms) {
@@ -43,7 +64,7 @@ function formaterAdresse(tags, lat, lon) {
   return "Adresse non renseignee sur OSM";
 }
 
-async function recupererProspectsOverpass(lat, lon, radiusMeters) {
+async function recupererProspectsOverpass(lat, lon, radiusMeters, dejaVusSet) {
   const query = `
     [out:json][timeout:20];
     (
@@ -98,29 +119,32 @@ async function recupererProspectsOverpass(lat, lon, radiusMeters) {
           const categorie = tags.shop || tags.craft || "commerce";
           const adresse = formaterAdresse(tags, elLat, elLon);
           const telephone = tags.phone || tags["contact:phone"] || "";
-          return { nom, site, categorie, adresse, telephone };
+          const cle = creerCleProspect(nom, adresse);
+          return { cle, nom, site, categorie, adresse, telephone };
         })
         .filter((item) => {
           if (!item.nom || item.site) return false;
+          if (dejaVusSet.has(item.cle)) return false;
           const lower = item.nom.toLowerCase();
           return !exclusMotsCles.some((mot) => lower.includes(mot));
         });
 
-      const uniques = [...new Map(prospects.map((p) => [p.nom.toLowerCase(), p])).values()];
+      const uniques = [...new Map(prospects.map((p) => [p.cle, p])).values()];
       if (uniques.length > 0) {
         return uniques.slice(0, 12);
       }
     } catch (_) {}
   }
 
-  return [
-    {
-      nom: "Le fournil de Vigny-Musset",
-      categorie: "bakery",
-      adresse: "Grenoble (38)",
-      telephone: ""
-    }
-  ];
+  const repli = {
+    cle: creerCleProspect("Le fournil de Vigny-Musset", "Grenoble (38)"),
+    nom: "Le fournil de Vigny-Musset",
+    categorie: "bakery",
+    adresse: "Grenoble (38)",
+    telephone: ""
+  };
+
+  return dejaVusSet.has(repli.cle) ? [] : [repli];
 }
 
 async function trouverModelesFlash(apiKey) {
@@ -219,9 +243,17 @@ async function executerPipeline() {
   const phone = process.env.CALLMEBOT_PHONE;
   const callmebotKey = process.env.CALLMEBOT_APIKEY;
 
+  const dejaVusListe = chargerProspectsVus();
+  const dejaVusSet = new Set(dejaVusListe);
+
   console.log("1/3 Recherche Overpass detaillee en cours...");
-  const prospects = await recupererProspectsOverpass(lat, lon, radius);
+  const prospects = await recupererProspectsOverpass(lat, lon, radius, dejaVusSet);
   console.log(`Prospects detailles retenus : ${prospects.length}`);
+
+  if (prospects.length === 0) {
+    console.log("Aucun nouveau prospect a envoyer.");
+    return;
+  }
 
   console.log("2/3 Qualification Gemini en cours...");
   const resultatGemini = await qualifierAvecGemini(apiKey, prospects);
@@ -243,6 +275,12 @@ async function executerPipeline() {
   console.log("3/3 Envoi WhatsApp via CallMeBot...");
   const retour = await envoyerWhatsApp(phone, callmebotKey, `Grenoble / Vercors :\n${resumeFinal}`);
   console.log("Statut CallMeBot :", retour);
+
+  for (const p of prospects.slice(0, 12)) {
+    if (p.cle) dejaVusSet.add(p.cle);
+  }
+  sauvegarderProspectsVus(Array.from(dejaVusSet));
+  console.log(`Historique mis a jour (${dejaVusSet.size} prospects enregistres).`);
 }
 
 executerPipeline().catch((err) => {
