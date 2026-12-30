@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prospects Grenoble / Vercors</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --card: #ffffff;
+      --text: #18181b;
+      --muted: #52525b;
+      --border: #e4e4e7;
+      --accent: #18181b;
+      --accent-text: #ffffff;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .status-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: var(--success-bg);
+      color: var(--success-text);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .prospect-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .prospect-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .prospect-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .prospect-meta {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .history-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .history-item {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-weight: 500;
+    }
+
+    .history-item.selected {
+      border-color: var(--accent);
+      background: #fafafa;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 20px;
+      width: 100%;
+      max-width: 460px;
+      border: 1px solid var(--border);
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    input {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Prospects Grenoble / Vercors</h1>
+        <p class="subtitle">Suivi des recherches et lancements GitHub Actions</p>
+      </div>
+      <div class="actions">
+        <button id="btn-refresh">Actualiser</button>
+        <button id="btn-settings">Réglages</button>
+        <button id="btn-run" class="primary">Lancer une recherche</button>
+      </div>
+    </header>
+
+    <div class="status-bar">
+      <span id="status-text">Chargement de l'historique...</span>
+      <span id="count-badge" class="badge">0 recherche</span>
+    </div>
+
+    <div class="tabs">
+      <button id="tab-current" class="tab active">Dernière recherche</button>
+      <button id="tab-history" class="tab">Historique complet</button>
+    </div>
+
+    <section id="view-current" class="panel"></section>
+
+    <section id="view-history" class="panel" style="display: none;">
+      <div id="history-list" class="history-list"></div>
+      <div id="history-detail" style="margin-top: 16px;"></div>
+    </section>
+  </div>
+
+  <div id="modal-backdrop" class="modal-backdrop">
+    <div class="modal">
+      <h2 style="margin: 0 0 12px; font-size: 1.1rem;">Réglages GitHub Actions</h2>
+      <div class="field">
+        <label for="cfg-owner">Propriétaire GitHub</label>
+        <input id="cfg-owner" type="text" placeholder="ex: SLABIE" />
+      </div>
+      <div class="field">
+        <label for="cfg-repo">Nom du dépôt</label>
+        <input id="cfg-repo" type="text" placeholder="ex: prospect-vitrine" />
+      </div>
+      <div class="field">
+        <label for="cfg-workflow">Nom du fichier workflow</label>
+        <input id="cfg-workflow" type="text" placeholder="ex: prospects.yml" />
+      </div>
+      <div class="field">
+        <label for="cfg-token">Token GitHub (gardé uniquement sur cet appareil)</label>
+        <input id="cfg-token" type="password" placeholder="ghp_..." />
+      </div>
+      <div class="modal-actions">
+        <button id="btn-cancel">Annuler</button>
+        <button id="btn-save" class="primary">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "prospects_gh_config_v1";
+    let historique = [];
+    let rechercheSelectionneeId = null;
+
+    function chargerConfig() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function enregistrerConfig(cfg) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+    }
+
+    function definirStatut(texte) {
+      document.getElementById("status-text").textContent = texte;
+    }
+
+    function rendreProspects(prospects) {
+      if (!Array.isArray(prospects) || prospects.length === 0) {
+        return "<p>Aucun prospect enregistré pour cette recherche.</p>";
+      }
+      return `
+        <div class="prospect-list">
+          ${prospects.map((p) => `
+            <div class="prospect-card">
+              <div class="prospect-title">${escapeHtml(p.nom || "Sans nom")}</div>
+              <div class="prospect-meta">
+                Catégorie : ${escapeHtml(p.categorie || "commerce")} • Adresse : ${escapeHtml(p.adresse || "Non renseignée")}
+                ${p.telephone ? ` • Tél : ${escapeHtml(p.telephone)}` : ""}
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function rendreInterface() {
+      document.getElementById("count-badge").textContent =
+        `${historique.length} recherche${historique.length > 1 ? "s" : ""}`;
+
+      const currentContainer = document.getElementById("view-current");
+      if (historique.length === 0) {
+        currentContainer.innerHTML = "<p>Aucune recherche enregistrée pour l'instant.</p>";
+      } else {
+        const derniere = historique[0];
+        currentContainer.innerHTML = `
+          <div><strong>Date :</strong> ${escapeHtml(derniere.dateAffichage || derniere.dateIso || "")}</div>
+          <div><strong>Type :</strong> ${escapeHtml(derniere.source || "auto")}</div>
+          ${rendreProspects(derniere.prospects)}
+        `;
+      }
+
+      const listContainer = document.getElementById("history-list");
+      const detailContainer = document.getElementById("history-detail");
+
+      if (historique.length === 0) {
+        listContainer.innerHTML = "<p>Historique vide.</p>";
+        detailContainer.innerHTML = "";
+        return;
+      }
+
+      if (!rechercheSelectionneeId || !historique.some((h) => h.id === rechercheSelectionneeId)) {
+        rechercheSelectionneeId = historique[0].id;
+      }
+
+      listContainer.innerHTML = historique.map((item) => {
+        const selected = item.id === rechercheSelectionneeId ? "selected" : "";
+        const nb = Array.isArray(item.prospects) ? item.prospects.length : 0;
+        return `
+          <button class="history-item ${selected}" data-id="${item.id}">
+            <span>${escapeHtml(item.dateAffichage || item.dateIso || "Recherche")} (${escapeHtml(item.source || "auto")})</span>
+            <span>${nb} prospect${nb > 1 ? "s" : ""}</span>
+          </button>
+        `;
+      }).join("");
+
+      listContainer.querySelectorAll(".history-item").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          rechercheSelectionneeId = Number(btn.dataset.id);
+          rendreInterface();
+        });
+      });
+
+      const activeItem = historique.find((h) => h.id === rechercheSelectionneeId) || historique[0];
+      detailContainer.innerHTML = `
+        <hr style="border: 0; border-top: 1px solid var(--border); margin: 14px 0;" />
+        <h3 style="margin: 0 0 8px; font-size: 1rem;">Détail du ${escapeHtml(activeItem.dateAffichage || activeItem.dateIso || "")}</h3>
+        ${rendreProspects(activeItem.prospects)}
+      `;
+    }
+
+    async function chargerHistoriqueDepuisDepot() {
+      definirStatut("Lecture de historique-recherches.json...");
+      try {
+        const res = await fetch(`./historique-recherches.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        historique = Array.isArray(data) ? data : [];
+        rendreInterface();
+        definirStatut("Historique à jour.");
+      } catch (err) {
+        definirStatut(`Impossible de lire historique-recherches.json (${err.message})`);
+        rendreInterface();
+      }
+    }
+
+    async function lancerWorkflowGitHub() {
+      const cfg = chargerConfig();
+      if (!cfg.owner || !cfg.repo || !cfg.workflow || !cfg.token) {
+        ouvrirModale();
+        definirStatut("Renseigne d'abord les réglages GitHub pour lancer une recherche.");
+        return;
+      }
+
+      const btnRun = document.getElementById("btn-run");
+      btnRun.disabled = true;
+      definirStatut("Déclenchement du workflow GitHub en cours...");
+
+      try {
+        const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/actions/workflows/${encodeURIComponent(cfg.workflow)}/dispatches`;
+        const res = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Accept": "application/vnd.github+json",
+            "Authorization": `Bearer ${cfg.token}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ ref: "principal" })
+        });
+
+        if (!res.ok) {
+          const msg = await res.text();
+          throw new Error(`Erreur GitHub (${res.status}) : ${msg}`);
+        }
+
+        definirStatut("Recherche lancée sur GitHub ! Attends ~30s puis clique sur Actualiser.");
+      } catch (err) {
+        definirStatut(err.message);
+      } finally {
+        btnRun.disabled = false;
+      }
+    }
+
+    function ouvrirModale() {
+      const cfg = chargerConfig();
+      document.getElementById("cfg-owner").value = cfg.owner || "";
+      document.getElementById("cfg-repo").value = cfg.repo || "";
+      document.getElementById("cfg-workflow").value = cfg.workflow || "";
+      document.getElementById("cfg-token").value = cfg.token || "";
+      document.getElementById("modal-backdrop").classList.add("open");
+    }
+
+    function fermerModale() {
+      document.getElementById("modal-backdrop").classList.remove("open");
+    }
+
+    document.getElementById("tab-current").addEventListener("click", () => {
+      document.getElementById("tab-current").classList.add("active");
+      document.getElementById("tab-history").classList.remove("active");
+      document.getElementById("view-current").style.display = "block";
+      document.getElementById("view-history").style.display = "none";
+    });
+
+    document.getElementById("tab-history").addEventListener("click", () => {
+      document.getElementById("tab-history").classList.add("active");
+      document.getElementById("tab-current").classList.remove("active");
+      document.getElementById("view-history").style.display = "block";
+      document.getElementById("view-current").style.display = "none";
+    });
+
+    document.getElementById("btn-refresh").addEventListener("click", chargerHistoriqueDepuisDepot);
+    document.getElementById("btn-run").addEventListener("click", lancerWorkflowGitHub);
+    document.getElementById("btn-settings").addEventListener("click", ouvrirModale);
+    document.getElementById("btn-cancel").addEventListener("click", fermerModale);
+
+    document.getElementById("btn-save").addEventListener("click", () => {
+      enregistrerConfig({
+        owner: document.getElementById("cfg-owner").value.trim(),
+        repo: document.getElementById("cfg-repo").value.trim(),
+        workflow: document.getElementById("cfg-workflow").value.trim(),
+        token: document.getElementById("cfg-token").value.trim()
+      });
+      fermerModale();
+      definirStatut("Réglages enregistrés sur cet appareil.");
+    });
+
+    chargerHistoriqueDepuisDepot();
+  </script>
+</body>
+</html>
