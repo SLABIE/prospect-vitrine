@@ -2,6 +2,7 @@ const fs = require("fs");
 const path = require("path");
 
 const SEEN_FILE = path.join(__dirname, "seen-prospects.json");
+const HISTORIQUE_FILE = path.join(__dirname, "historique-recherches.json");
 
 function loadEnv() {
   const envPath = path.join(__dirname, ".env");
@@ -33,6 +34,36 @@ function chargerProspectsVus() {
 
 function sauvegarderProspectsVus(liste) {
   fs.writeFileSync(SEEN_FILE, JSON.stringify(liste, null, 2) + "\n", "utf8");
+}
+
+function chargerHistorique() {
+  if (!fs.existsSync(HISTORIQUE_FILE)) return [];
+  try {
+    const raw = fs.readFileSync(HISTORIQUE_FILE, "utf8");
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function enregistrerDansHistorique(prospectsEnvoyes) {
+  const historique = chargerHistorique();
+  const maintenant = new Date();
+  const entree = {
+    id: Date.now(),
+    dateIso: maintenant.toISOString(),
+    dateAffichage: maintenant.toLocaleString("fr-FR", { timeZone: "Europe/Paris" }),
+    source: process.env.GITHUB_EVENT_NAME === "workflow_dispatch" ? "manuel" : "auto",
+    prospects: prospectsEnvoyes.map((p) => ({
+      nom: p.nom,
+      categorie: p.categorie,
+      adresse: p.adresse,
+      telephone: p.telephone || ""
+    }))
+  };
+  historique.unshift(entree);
+  fs.writeFileSync(HISTORIQUE_FILE, JSON.stringify(historique, null, 2) + "\n", "utf8");
 }
 
 function creerCleProspect(nom, adresse) {
@@ -276,10 +307,12 @@ async function executerPipeline() {
   const retour = await envoyerWhatsApp(phone, callmebotKey, `Grenoble / Vercors :\n${resumeFinal}`);
   console.log("Statut CallMeBot :", retour);
 
-  for (const p of prospects.slice(0, 12)) {
+  const retenus = prospects.slice(0, 12);
+  for (const p of retenus) {
     if (p.cle) dejaVusSet.add(p.cle);
   }
   sauvegarderProspectsVus(Array.from(dejaVusSet));
+  enregistrerDansHistorique(retenus);
   console.log(`Historique mis a jour (${dejaVusSet.size} prospects enregistres).`);
 }
 
