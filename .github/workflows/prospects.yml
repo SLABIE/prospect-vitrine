@@ -12,32 +12,30 @@ jobs:
   run-prospects:
     runs-on: ubuntu-latest
     steps:
-      - name: Recuperer le depot
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Installer Node.js
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "20"
 
-      - name: Executer teste.js
+      - name: Run teste.js
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           CALLMEBOT_PHONE: ${{ secrets.CALLMEBOT_PHONE }}
           CALLMEBOT_APIKEY: ${{ secrets.CALLMEBOT_APIKEY }}
-          SEARCH_LAT: "45.1885"
-          SEARCH_LON: "5.7245"
-          SEARCH_RADIUS_METERS: "35000"
+          SEARCH_LAT: ${{ secrets.SEARCH_LAT }}
+          SEARCH_LON: ${{ secrets.SEARCH_LON }}
+          SEARCH_RADIUS_METERS: ${{ secrets.SEARCH_RADIUS_METERS }}
         run: node teste.js
 
-      - name: Sauvegarder la liste des prospects deja vus
+      - name: Commit and push updated JSON files
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add seen-prospects.json
-          if git diff --staged --quiet; then
-            echo "Aucun nouveau prospect a enregistrer"
-          else
-            git commit -m "Update seen-prospects.json"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add seen-prospects.json historique-recherches.json
+          if ! git diff --staged --quiet; then
+            git commit -m "Mise a jour historique et prospects vus"
             git push
           fi
