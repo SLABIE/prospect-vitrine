@@ -1,1 +1,82 @@
-[]
+[
+  {
+    "id": 1798629623193,
+    "dateIso": "2026-12-30T11:20:23.193Z",
+    "dateAffichage": "30/12/2026 12:20:23",
+    "source": "manuel",
+    "prospects": [
+      {
+        "nom": "Relais Villancourt",
+        "categorie": "convenience;gas",
+        "adresse": "96 Cours Saint-André",
+        "telephone": "+33 4 76 98 17 80"
+      },
+      {
+        "nom": "Le fournil de Vigny-Musset",
+        "categorie": "bakery",
+        "adresse": "Coord. 45.1645, 5.7259",
+        "telephone": ""
+      },
+      {
+        "nom": "Boulangerie d'Entremont Le Vieux",
+        "categorie": "bakery",
+        "adresse": "73670",
+        "telephone": "+33 4 79 65 11 78"
+      },
+      {
+        "nom": "5àsec",
+        "categorie": "dry_cleaning",
+        "adresse": "15 Boulevard Maréchal Foch, 38100 Grenoble",
+        "telephone": ""
+      },
+      {
+        "nom": "Au Vieux Puits",
+        "categorie": "convenience",
+        "adresse": "Coord. 45.1926, 5.7287",
+        "telephone": ""
+      },
+      {
+        "nom": "Fika Boulangerie",
+        "categorie": "bakery",
+        "adresse": "Coord. 45.1865, 5.7226",
+        "telephone": ""
+      },
+      {
+        "nom": "Spar",
+        "categorie": "supermarket",
+        "adresse": "Coord. 45.1816, 5.7323",
+        "telephone": ""
+      },
+      {
+        "nom": "La boutique de Créateurs",
+        "categorie": "gift",
+        "adresse": "Coord. 45.1903, 5.7291",
+        "telephone": ""
+      },
+      {
+        "nom": "Comptoir national de l'or",
+        "categorie": "gold_buyer",
+        "adresse": "Coord. 45.1889, 5.7233",
+        "telephone": ""
+      },
+      {
+        "nom": "Le Fruitier",
+        "categorie": "greengrocer",
+        "adresse": "Coord. 45.1878, 5.7290",
+        "telephone": ""
+      },
+      {
+        "nom": "World Market",
+        "categorie": "convenience",
+        "adresse": "Coord. 45.1913, 5.7210",
+        "telephone": ""
+      },
+      {
+        "nom": "Épicerie Plus",
+        "categorie": "convenience",
+        "adresse": "Coord. 45.1852, 5.7200",
+        "telephone": ""
+      }
+    ]
+  }
+]
