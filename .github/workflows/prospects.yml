@@ -2,8 +2,11 @@ name: Prospects Grenoble Vercors
 
 on:
   schedule:
-    - cron: "0 8 * * *"
+    - cron: "30 5 * * 1"
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   run-prospects:
@@ -26,3 +29,15 @@ jobs:
           SEARCH_LON: "5.7245"
           SEARCH_RADIUS_METERS: "35000"
         run: node teste.js
+
+      - name: Sauvegarder la liste des prospects deja vus
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add seen-prospects.json
+          if git diff --staged --quiet; then
+            echo "Aucun nouveau prospect a enregistrer"
+          else
+            git commit -m "Update seen-prospects.json"
+            git push
+          fi
